@@ -10,9 +10,10 @@ from homeassistant.const import (
     CONF_PASSWORD,
     CONF_USERNAME,
     CONF_VERIFY_SSL,
+    EVENT_HOMEASSISTANT_STOP,
     Platform,
 )
-from homeassistant.core import HomeAssistant
+from homeassistant.core import Event, HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -67,6 +68,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: TeltonikaNtpConfigEntry)
     )
     coordinator = TeltonikaNtpCoordinator(hass, entry, client)
     await coordinator.async_config_entry_first_refresh()
+
+    async def _async_close_on_stop(event: Event) -> None:
+        # Home Assistant does not unload config entries when it stops, so end the API
+        # session on the device here as well. Logging out twice is harmless: the
+        # client forgets its token after the first logout.
+        await client.async_logout()
+
+    entry.async_on_unload(hass.bus.async_listen(EVENT_HOMEASSISTANT_STOP, _async_close_on_stop))
     ir.async_delete_issue(hass, DOMAIN, f"{ISSUE_CERTIFICATE_MISMATCH}_{entry.entry_id}")
 
     entry.runtime_data = coordinator

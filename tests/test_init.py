@@ -23,7 +23,7 @@ from custom_components.teltonika_ntp.const import (
 )
 from custom_components.teltonika_ntp.ntp import NtpResult, NtpTimeoutError
 from homeassistant.config_entries import SOURCE_REAUTH, ConfigEntryState
-from homeassistant.const import CONF_HOST, STATE_OFF, STATE_ON
+from homeassistant.const import CONF_HOST, EVENT_HOMEASSISTANT_STOP, STATE_OFF, STATE_ON
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, issue_registry as ir
 
@@ -354,3 +354,39 @@ async def test_bad_types_in_device_status(
     assert dr.async_get(hass).async_get_device_by_identifier(
         (DOMAIN, SERIAL), mock_config_entry.entry_id
     )
+
+
+async def test_stop_event_closes_session(
+    hass: HomeAssistant,
+    mock_client: MagicMock,
+    mock_ntp: AsyncMock,
+    mock_config_entry: MockConfigEntry,
+) -> None:
+    """Stopping Home Assistant logs out of the device while the entry stays loaded."""
+    mock_config_entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    mock_client.async_logout.assert_not_awaited()
+
+    hass.bus.async_fire(EVENT_HOMEASSISTANT_STOP)
+    await hass.async_block_till_done()
+
+    mock_client.async_logout.assert_awaited_once()
+    assert mock_config_entry.state is ConfigEntryState.LOADED
+
+
+async def test_stop_listener_removed_on_unload(
+    hass: HomeAssistant,
+    mock_client: MagicMock,
+    mock_ntp: AsyncMock,
+    mock_config_entry: MockConfigEntry,
+) -> None:
+    """After unload the stop listener is gone, so the session is not closed again."""
+    mock_config_entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    assert await hass.config_entries.async_unload(mock_config_entry.entry_id)
+    assert mock_client.async_logout.await_count == 1
+
+    hass.bus.async_fire(EVENT_HOMEASSISTANT_STOP)
+    await hass.async_block_till_done()
+
+    assert mock_client.async_logout.await_count == 1

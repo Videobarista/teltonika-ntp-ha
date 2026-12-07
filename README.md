@@ -53,7 +53,8 @@ read from the RutOS API.
   from the reply. That is the same view every other client on your network gets.
 - **Device information** (model, serial number, firmware) comes from the RutOS REST API
   (`/api`). It is read once when the integration starts, so the device log does not fill
-  up with logins. While the NTP service answers, the API is not used at all.
+  up with logins. While the NTP service answers, the API is not used at all. The API
+  session is closed again when the integration unloads and when Home Assistant stops.
 
 ### About rate limiting
 
