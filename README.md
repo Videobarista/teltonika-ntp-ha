@@ -237,8 +237,9 @@ self-assessment, not an official rating. The status per rule is recorded in
 
 ## Development
 
-The tests use [pytest-homeassistant-custom-component](https://github.com/MatthewFlamm/pytest-homeassistant-custom-component)
-and run on every push. To run them locally (Python 3.14):
+The tests use `pytest-homeassistant`, Home Assistant's own test package, pinned to the same
+version as Home Assistant itself (see [`requirements_test.txt`](requirements_test.txt)). They
+run on every push. To run them locally (Python 3.14.2 or newer):
 
 ```bash
 pip install -r requirements_test.txt

@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from unittest.mock import AsyncMock, MagicMock
 
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.teltonika_ntp.diagnostics import async_get_config_entry_diagnostics
 from custom_components.teltonika_ntp.ntp import NtpTimeoutError
