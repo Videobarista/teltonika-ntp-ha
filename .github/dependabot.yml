@@ -1,17 +1,26 @@
 version: 2
 updates:
+  # One grouped pull request per ecosystem per month instead of one per dependency.
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
       interval: monthly
     commit-message:
       prefix: "ci"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
 
-  # Keeps the pinned pytest-homeassistant-custom-component (and with it the Home
-  # Assistant release the tests run against) up to date.
+  # Keeps Home Assistant and its test package (pytest-homeassistant) up to date.
+  # They are grouped so both are always bumped together to the same version.
   - package-ecosystem: pip
     directory: "/"
     schedule:
       interval: monthly
     commit-message:
       prefix: "test"
+    groups:
+      python:
+        patterns:
+          - "*"
