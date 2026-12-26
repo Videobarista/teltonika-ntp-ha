@@ -5,7 +5,6 @@
 [![CodeQL](https://github.com/Videobarista/teltonika-ntp-ha/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Videobarista/teltonika-ntp-ha/actions/workflows/codeql.yml)
 [![Ruff + Bandit](https://github.com/Videobarista/teltonika-ntp-ha/actions/workflows/ruff.yml/badge.svg?branch=main)](https://github.com/Videobarista/teltonika-ntp-ha/actions/workflows/ruff.yml)
 [![Tests](https://github.com/Videobarista/teltonika-ntp-ha/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Videobarista/teltonika-ntp-ha/actions/workflows/tests.yml)
-
 [![HACS custom](https://img.shields.io/badge/HACS-custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
 [![Aligned with the Home Assistant quality scale: Gold](https://img.shields.io/badge/aligned%20with%20the%20Home%20Assistant%20quality%20scale-Gold-ffd700.svg)](#quality-scale)
 [![Local only](https://github.com/Videobarista/teltonika-ntp-ha/actions/workflows/local-only.yml/badge.svg?branch=main)](https://github.com/Videobarista/teltonika-ntp-ha/actions/workflows/local-only.yml)
