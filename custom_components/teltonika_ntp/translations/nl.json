@@ -125,5 +125,22 @@
       "title": "{name} gebruikt onversleuteld HTTP",
       "description": "De verbinding met {name} is ingesteld met een http://-adres, waardoor het WebUI-wachtwoord onversleuteld over het netwerk gaat.\n\nZet HTTPS aan op het apparaat, open daarna de integratie, kies **Opnieuw configureren** en vul het adres in zonder http://."
     }
+  },
+  "exceptions": {
+    "certificate_unreadable": {
+      "message": "Kan het TLS-certificaat van {name} niet lezen: {error}"
+    },
+    "certificate_mismatch": {
+      "message": "{name} toonde een ander TLS-certificaat dan het vastgelegde. Zie Instellingen → Reparaties."
+    },
+    "auth_failed": {
+      "message": "{name} heeft de inloggegevens geweigerd: {error}"
+    },
+    "status_unavailable": {
+      "message": "Kan de apparaatstatus van {name} niet lezen: {error}"
+    },
+    "device_unreachable": {
+      "message": "{name} beantwoordt geen NTP en de API is niet bereikbaar: {error}"
+    }
   }
 }

@@ -50,7 +50,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: TeltonikaNtpConfigEntry)
                 base_url, client_context_no_verify()
             )
         except TeltonikaConnectionError as err:
-            raise ConfigEntryNotReady(f"Cannot read the device certificate: {err}") from err
+            raise ConfigEntryNotReady(
+                translation_domain=DOMAIN,
+                translation_key="certificate_unreadable",
+                translation_placeholders={"name": entry.title, "error": str(err)},
+            ) from err
         hass.config_entries.async_update_entry(
             entry, data={**entry.data, CONF_FINGERPRINT: fingerprint}
         )

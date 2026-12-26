@@ -42,6 +42,9 @@ class TeltonikaNtpSensorDescription(SensorEntityDescription):
     """Describes a Teltonika NTP sensor."""
 
     value_fn: Callable[[TeltonikaNtpData], StateType | datetime]
+    # Values read from the NTP reply: the entity is unavailable while the NTP service
+    # does not answer. Synchronization keeps reporting ("No response") instead.
+    requires_ntp: bool = True
 
 
 SENSORS: tuple[TeltonikaNtpSensorDescription, ...] = (
@@ -50,6 +53,7 @@ SENSORS: tuple[TeltonikaNtpSensorDescription, ...] = (
         translation_key="synchronization",
         device_class=SensorDeviceClass.ENUM,
         options=SYNC_STATES,
+        requires_ntp=False,
         value_fn=lambda data: data.sync_state,
     ),
     TeltonikaNtpSensorDescription(
@@ -86,6 +90,7 @@ SENSORS: tuple[TeltonikaNtpSensorDescription, ...] = (
         key="offset",
         translation_key="offset",
         native_unit_of_measurement=UnitOfTime.MILLISECONDS,
+        device_class=SensorDeviceClass.DURATION,
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=2,
         value_fn=lambda data: _ms(data.ntp.offset) if data.ntp else None,
@@ -98,6 +103,8 @@ SENSORS: tuple[TeltonikaNtpSensorDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=2,
         entity_category=EntityCategory.DIAGNOSTIC,
+        # Changes with every query and mostly shows the network; off until needed.
+        entity_registry_enabled_default=False,
         value_fn=lambda data: _ms(data.ntp.delay) if data.ntp else None,
     ),
     TeltonikaNtpSensorDescription(
@@ -108,6 +115,8 @@ SENSORS: tuple[TeltonikaNtpSensorDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=2,
         entity_category=EntityCategory.DIAGNOSTIC,
+        # Already part of Maximum error; off until needed.
+        entity_registry_enabled_default=False,
         value_fn=lambda data: (
             _ms(data.ntp.root_dispersion) if data.ntp and not data.ntp.is_kiss_of_death else None
         ),
@@ -129,6 +138,13 @@ class TeltonikaNtpSensor(TeltonikaNtpEntity, SensorEntity):
     """A Teltonika NTP sensor."""
 
     entity_description: TeltonikaNtpSensorDescription
+
+    @property
+    def available(self) -> bool:
+        """Return False while a value from the NTP reply cannot be read."""
+        if not super().available:
+            return False
+        return not self.entity_description.requires_ntp or self.coordinator.data.ntp is not None
 
     @property
     def native_value(self) -> StateType | datetime:

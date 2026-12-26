@@ -34,6 +34,12 @@
     "binary_sensor": {
       "ntp_service": {
         "default": "mdi:server-network"
+      },
+      "time_problem": {
+        "default": "mdi:clock-check-outline",
+        "state": {
+          "on": "mdi:clock-alert-outline"
+        }
       }
     }
   }

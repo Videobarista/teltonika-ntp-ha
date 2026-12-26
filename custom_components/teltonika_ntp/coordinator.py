@@ -91,12 +91,22 @@ class TeltonikaNtpCoordinator(DataUpdateCoordinator[TeltonikaNtpData]):
         except TeltonikaCertificateError as err:
             self._async_create_certificate_issue()
             raise ConfigEntryError(
-                "The device presented another TLS certificate than the pinned one"
+                translation_domain=DOMAIN,
+                translation_key="certificate_mismatch",
+                translation_placeholders=self._placeholders(),
             ) from err
         except TeltonikaAuthError as err:
-            raise ConfigEntryAuthFailed(f"Authentication failed: {err}") from err
+            raise ConfigEntryAuthFailed(
+                translation_domain=DOMAIN,
+                translation_key="auth_failed",
+                translation_placeholders=self._placeholders(err),
+            ) from err
         except TeltonikaError as err:
-            raise ConfigEntryNotReady(f"Cannot read device status: {err}") from err
+            raise ConfigEntryNotReady(
+                translation_domain=DOMAIN,
+                translation_key="status_unavailable",
+                translation_placeholders=self._placeholders(err),
+            ) from err
 
         mnf = as_dict(self.device_status.get("mnfinfo"))
         static = as_dict(self.device_status.get("static"))
@@ -140,12 +150,25 @@ class TeltonikaNtpCoordinator(DataUpdateCoordinator[TeltonikaNtpData]):
             except TeltonikaCertificateError as err:
                 self._async_create_certificate_issue()
                 raise UpdateFailed(
-                    f"Device {self.ntp_host} presented another TLS certificate"
+                    translation_domain=DOMAIN,
+                    translation_key="certificate_mismatch",
+                    translation_placeholders=self._placeholders(),
                 ) from err
             except TeltonikaConnectionError as err:
-                raise UpdateFailed(f"Device {self.ntp_host} is unreachable: {err}") from err
+                raise UpdateFailed(
+                    translation_domain=DOMAIN,
+                    translation_key="device_unreachable",
+                    translation_placeholders=self._placeholders(err),
+                ) from err
 
         return TeltonikaNtpData(ntp=ntp, ntp_error=ntp_error)
+
+    def _placeholders(self, err: Exception | None = None) -> dict[str, str]:
+        """Return the placeholders for a translated error message."""
+        placeholders = {"name": self.config_entry.title}
+        if err is not None:
+            placeholders["error"] = str(err)
+        return placeholders
 
     def _async_adjust_interval(self, ntp: NtpResult | None) -> None:
         """Back off while the server refuses us, as RFC 5905 asks of clients."""

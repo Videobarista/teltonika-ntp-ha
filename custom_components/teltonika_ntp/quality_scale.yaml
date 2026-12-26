@@ -2,7 +2,8 @@
 # https://developers.home-assistant.io/docs/core/integration-quality-scale/
 #
 # Custom integrations are not graded by Home Assistant; this file records how the
-# integration aligns with the Bronze tier. Higher tiers are not claimed.
+# integration aligns with the Bronze, Silver and Gold tiers (self-assessment).
+# Platinum is not claimed.
 rules:
   # Bronze
   action-setup:
@@ -37,3 +38,69 @@ rules:
   test-before-configure: done
   test-before-setup: done
   unique-config-entry: done
+
+  # Silver
+  action-exceptions:
+    status: exempt
+    comment: The integration provides no service actions.
+  config-entry-unloading: done
+  docs-configuration-parameters:
+    status: exempt
+    comment: >-
+      The integration has no options flow. Every setting is entered at setup and can be
+      changed with Reconfigure; both are documented under Configuration in the README.
+  docs-installation-parameters: done
+  entity-unavailable:
+    status: done
+    comment: >-
+      All entities are unavailable while the device is unreachable. While only the NTP
+      service is silent, the values read from the NTP reply are unavailable; the
+      Synchronization sensor and the binary sensors keep reporting that state.
+  integration-owner: done
+  log-when-unavailable:
+    status: done
+    comment: >-
+      The data update coordinator logs once when the device becomes unreachable and once
+      when it is back.
+  parallel-updates: done
+  reauthentication-flow: done
+  test-coverage:
+    status: done
+    comment: 98% line coverage (pytest --cov).
+
+  # Gold
+  devices: done
+  diagnostics: done
+  discovery:
+    status: done
+    comment: DHCP discovery by Teltonika MAC prefix; only NTP models are offered.
+  discovery-update-info:
+    status: done
+    comment: A configured device found at a new IP address (matched by MAC) is updated.
+  docs-data-update: done
+  docs-examples: done
+  docs-known-limitations: done
+  docs-supported-devices: done
+  docs-supported-functions: done
+  docs-troubleshooting: done
+  docs-use-cases: done
+  dynamic-devices:
+    status: exempt
+    comment: Each config entry represents exactly one device; no devices are added later.
+  entity-category: done
+  entity-device-class: done
+  entity-disabled-by-default:
+    status: done
+    comment: Round-trip delay and Root dispersion are disabled by default.
+  entity-translations: done
+  exception-translations: done
+  icon-translations: done
+  reconfiguration-flow: done
+  repair-issues:
+    status: done
+    comment: Issues for a changed TLS certificate and for credentials sent over plain HTTP.
+  stale-devices:
+    status: exempt
+    comment: >-
+      Each config entry represents exactly one device; it is removed together with the
+      entry.

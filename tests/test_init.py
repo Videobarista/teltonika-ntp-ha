@@ -23,7 +23,14 @@ from custom_components.teltonika_ntp.const import (
 )
 from custom_components.teltonika_ntp.ntp import NtpResult, NtpTimeoutError
 from homeassistant.config_entries import SOURCE_REAUTH, ConfigEntryState
-from homeassistant.const import CONF_HOST, EVENT_HOMEASSISTANT_STOP, STATE_OFF, STATE_ON
+from homeassistant.const import (
+    CONF_HOST,
+    EVENT_HOMEASSISTANT_STOP,
+    STATE_OFF,
+    STATE_ON,
+    STATE_UNAVAILABLE,
+    STATE_UNKNOWN,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, issue_registry as ir
 
@@ -122,20 +129,24 @@ async def test_setup_retry_when_device_offline(
 
 
 @pytest.mark.parametrize(
-    ("ntp_reply", "ntp_error", "sync_state", "service_state"),
+    ("ntp_reply", "ntp_error", "sync_state", "service_state", "value_state"),
     [
-        (None, NtpTimeoutError("no reply"), "no_response", STATE_OFF),
+        # No reply: the values cannot be read, so those sensors are unavailable.
+        (None, NtpTimeoutError("no reply"), "no_response", STATE_OFF, STATE_UNAVAILABLE),
+        # A reply without usable values: the sensors stay available but unknown.
         (
             NtpResult(0, 4, 0, 3, 0, 0.0, 0.0, "RATE", "RATE", None, None),
             None,
             "rate_limited",
             STATE_ON,
+            STATE_UNKNOWN,
         ),
         (
             NtpResult(3, 4, 16, 4, -17, 0.0, 0.0, "INIT", None, 0.0, 0.004),
             None,
             "unsynchronized",
             STATE_ON,
+            STATE_UNKNOWN,
         ),
     ],
 )
@@ -148,6 +159,7 @@ async def test_sync_states(
     ntp_error: Exception | None,
     sync_state: str,
     service_state: str,
+    value_state: str,
 ) -> None:
     """Every way the NTP service can answer maps to the right states."""
     mock_ntp.return_value = ntp_reply
@@ -159,8 +171,8 @@ async def test_sync_states(
     assert hass.states.get("sensor.ntp001_synchronization").state == sync_state
     assert hass.states.get("binary_sensor.ntp001_ntp_service").state == service_state
     assert hass.states.get("binary_sensor.ntp001_time_sync").state == STATE_ON
-    assert hass.states.get("sensor.ntp001_last_gps_sync").state == "unknown"
-    assert hass.states.get("sensor.ntp001_maximum_error").state == "unknown"
+    assert hass.states.get("sensor.ntp001_last_gps_sync").state == value_state
+    assert hass.states.get("sensor.ntp001_maximum_error").state == value_state
 
 
 async def test_setup_uses_pinned_certificate(

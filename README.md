@@ -7,7 +7,7 @@
 [![Tests](https://github.com/Videobarista/teltonika-ntp-ha/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Videobarista/teltonika-ntp-ha/actions/workflows/tests.yml)
 
 [![HACS custom](https://img.shields.io/badge/HACS-custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
-[![Quality scale: Bronze (aligned)](https://img.shields.io/badge/quality%20scale-bronze%20(aligned)-cd7f32.svg)](https://developers.home-assistant.io/docs/core/integration-quality-scale/)
+[![Aligned with the Home Assistant quality scale: Gold](https://img.shields.io/badge/aligned%20with%20the%20Home%20Assistant%20quality%20scale-Gold-ffd700.svg)](#quality-scale)
 [![Local only](https://github.com/Videobarista/teltonika-ntp-ha/actions/workflows/local-only.yml/badge.svg?branch=main)](https://github.com/Videobarista/teltonika-ntp-ha/actions/workflows/local-only.yml)
 [![IoT class](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FVideobarista%2Fteltonika-ntp-ha%2Fmain%2Fcustom_components%2Fteltonika_ntp%2Fmanifest.json&query=%24.iot_class&label=IoT%20class&color=41BDF5)](#local-only)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
@@ -20,6 +20,18 @@ Monitor a Teltonika GNSS-disciplined NTP server, such as the **NTP001**, from Ho
 Assistant: is it serving time, is it synchronized, and how far does its clock sit from
 your Home Assistant host.
 
+## Use cases
+
+- **Know your time source is healthy.** A dashboard tile or a notification tells you when
+  the NTP server stops answering, loses GPS or falls out of sync, before cameras, media
+  servers, playout systems or logs on your network start to drift.
+- **Watch holdover.** When the GPS antenna loses the sky, see how long ago GPS last set the
+  clock and how large the worst-case error has grown.
+- **Spot a drifting Home Assistant host.** The offset sensor shows how far the clock of the
+  Home Assistant host sits from the GPS-disciplined server.
+- **Keep a history.** Stratum, offset and maximum error are recorded like any other sensor,
+  so you can see after the fact when and how long the server was off.
+
 ## Why not the built-in Teltonika integration?
 
 Home Assistant core ships a [Teltonika](https://www.home-assistant.io/integrations/teltonika/)
@@ -28,7 +40,22 @@ modem, such as the NTP001, setup fails with `Service does not exist in device` a
 retrying (and logging in) every few seconds. This integration is written for the NTP
 servers instead and leaves routers to the core integration.
 
-## Entities
+## Supported devices
+
+| Device | Status |
+| --- | --- |
+| Teltonika **NTP001** | Tested |
+| Other Teltonika NTP servers (model name starting with `NTP`) on RutOS firmware with the REST API (`/api`) | Expected to work, not tested |
+| Teltonika routers (RUT, RUTX, TRB and others) | Not supported: use the core [Teltonika](https://www.home-assistant.io/integrations/teltonika/) integration |
+
+DHCP discovery only offers devices whose model starts with `NTP`, so it does not compete
+with the core integration for routers.
+
+## Supported functions
+
+The integration is read-only: it monitors the device and changes nothing on it.
+
+### Entities
 
 | Entity | Type | Description |
 | --- | --- | --- |
@@ -38,15 +65,24 @@ servers instead and leaves routers to the core integration.
 | Last GPS sync | Sensor (timestamp) | When GPS last set the server clock (normally every ~16 s) |
 | Maximum error | Sensor (ms) | Worst-case error of the server clock; grows while GPS is lost |
 | Offset | Sensor (ms) | Server clock minus the Home Assistant host clock |
-| Round-trip delay | Sensor (ms, diagnostic) | Network round trip of the NTP query |
-| Root dispersion | Sensor (ms, diagnostic) | Error estimate the server reports for its own time |
+| Round-trip delay | Sensor (ms, diagnostic, disabled by default) | Network round trip of the NTP query |
+| Root dispersion | Sensor (ms, diagnostic, disabled by default) | Error estimate the server reports for its own time (already part of Maximum error) |
 | NTP service | Binary sensor (connectivity) | The server answers NTP requests |
 | Time sync | Binary sensor (problem) | On when the server is not confirmed synchronized |
 
-The device shows up with its model, serial number, hardware revision and firmware version,
-read from the RutOS API.
+To use a disabled sensor, open it under **Settings → Devices & services → Entities** and
+choose **Enable**.
 
-## How it works
+### Device, repairs and diagnostics
+
+- **Device**: model, serial number, hardware revision, firmware version and MAC addresses,
+  read from the RutOS API, with a link to the device's WebUI.
+- **Repairs**: an issue when the device presents another TLS certificate than the pinned
+  one, and a warning while the connection uses plain HTTP (see [Security](#security)).
+- **Diagnostics**: **Download diagnostics** on the device page gives the device status and
+  the last NTP reply, with credentials, addresses, serial number and MAC addresses removed.
+
+## Data updates
 
 - **NTP status** comes straight from the NTP service: once per minute the integration sends
   a single SNTP request (UDP 123) and reads leap indicator, stratum, reference and timing
@@ -55,6 +91,13 @@ read from the RutOS API.
   (`/api`). It is read once when the integration starts, so the device log does not fill
   up with logins. While the NTP service answers, the API is not used at all. The API
   session is closed again when the integration unloads and when Home Assistant stops.
+- **Availability.** When the NTP service does not answer, the integration checks the
+  device's public API status (no login). Device up, NTP silent: **NTP service** turns off,
+  **Synchronization** shows **No response** and the sensors with values from the NTP reply
+  become unavailable. Device gone: every entity becomes unavailable, and the log gets one
+  message when it goes and one when it is back.
+- There is no manual refresh interval setting; use the `homeassistant.update_entity`
+  action if you want an extra query.
 
 ### About rate limiting
 
@@ -84,7 +127,9 @@ timing, so do not expect these values to follow the forecast.
 The **Offset** sensor compares the server with the Home Assistant host, so it mostly shows
 how well the Home Assistant host keeps time and how symmetric the network path is.
 
-### Example: notify when GPS is lost
+## Examples
+
+### Notify when GPS is lost
 
 ```yaml
 alias: NTP server lost GPS
@@ -104,13 +149,56 @@ actions:
         Maximum error is now {{ states('sensor.ntp001_maximum_error') }} ms.
 ```
 
+### Notify when the NTP server stops serving time
+
+```yaml
+alias: NTP server problem
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.ntp001_time_sync
+    to: "on"
+    for:
+      minutes: 5
+actions:
+  - action: notify.notify
+    data:
+      title: NTP server problem
+      message: >-
+        The NTP server reports
+        {{ states('sensor.ntp001_synchronization') }} for 5 minutes.
+```
+
+### Dashboard card
+
+```yaml
+type: entities
+title: Time server
+entities:
+  - entity: sensor.ntp001_synchronization
+  - entity: sensor.ntp001_stratum
+  - entity: sensor.ntp001_last_gps_sync
+  - entity: sensor.ntp001_maximum_error
+  - entity: sensor.ntp001_offset
+```
+
 Adjust the entity IDs if your device has another name.
 
-## Limitations
+## Known limitations
 
 - GNSS details (fix, satellites, position) are not available: the RutOS API on the NTP001
-  does not expose a GPS or GNSS service. Synchronization, stratum and reference already
-  show whether the server is locked to GNSS.
+  does not expose a GPS or GNSS service, and the integration does not read the WebUI.
+  Synchronization, stratum and reference already show whether the server is locked to
+  GNSS.
+- Model, serial number and firmware version are read once when the integration starts. After
+  a firmware update the device page shows the new version after a restart of Home Assistant
+  or a reload of the integration.
+- Offset compares the server with the Home Assistant host, not with true time.
+- While the server answers with a kiss-o'-death code (`RATE`, `DENY`, `RSTR`), the reply
+  holds no timing values, so those sensors show unknown until a normal reply arrives.
+- DHCP discovery needs the device to get its address over DHCP on the same network as Home
+  Assistant. With a static address set on the device itself, or with Home Assistant on
+  another VLAN, add the device by hand.
+- The integration is read-only: it cannot change NTP, GPS or network settings.
 
 ## Installation
 
@@ -142,6 +230,36 @@ Make sure **Enable NTP server** is on in the device's **Time** settings.
 
 If the core Teltonika integration also discovered the device, ignore that discovery, or
 remove its entry so it stops retrying.
+
+There is no options menu. To change the address, the credentials or the certificate
+setting later, open the integration and choose **Reconfigure**. When the device gets a new
+address over DHCP, Home Assistant follows it on its own.
+
+## Troubleshooting
+
+| Problem | What to check |
+| --- | --- |
+| Setup says **Cannot connect** | Is the address right, and does `https://<address>` open the WebUI from your network? Use `http://` in front only if the device really has no HTTPS. |
+| Setup says **Invalid username or password** | Log in to the WebUI with the same user. After repeated failed logins RutOS blocks the address for a while: wait a few minutes before trying again. |
+| The device is not discovered | Is it on the same network as Home Assistant and does it get its address over DHCP? Otherwise add it by hand. |
+| **NTP service** is off | Turn on **Enable NTP server** in the device's **Time** settings and allow UDP 123 from Home Assistant to the device. |
+| **Synchronization** shows **Rate limited** | Something else on the Home Assistant host also queries the server in bursts. See [About rate limiting](#about-rate-limiting); the integration backs off by itself. |
+| **Synchronization** shows **Not synchronized** | The server has no valid time source. Check the GPS antenna and its view of the sky in the device's WebUI. |
+| A repair says the **certificate changed** | After a firmware reset or a new certificate: choose **Reconfigure** and enter the credentials again. If you did not change anything, check your network first. |
+| Everything is unavailable | The device is off or unreachable. It comes back by itself when the device answers again. |
+
+For more detail, turn on debug logging for the integration (**Enable debug logging** on
+its page), reproduce the problem and turn it off again, or add this to
+`configuration.yaml`:
+
+```yaml
+logger:
+  logs:
+    custom_components.teltonika_ntp: debug
+```
+
+When you open an issue, attach the **diagnostics** file: it leaves out credentials and
+addresses.
 
 ## Security
 
@@ -229,11 +347,21 @@ Assistant, you can delete it in the device's WebUI.
 
 ## Quality scale
 
-This integration is aligned with the **Bronze** tier of the
-[Home Assistant integration quality scale](https://developers.home-assistant.io/docs/core/integration-quality-scale/).
-Home Assistant only grades integrations that ship with Home Assistant itself, so this is a
-self-assessment, not an official rating. The status per rule is recorded in
-[`quality_scale.yaml`](custom_components/teltonika_ntp/quality_scale.yaml).
+**Aligned with the Home Assistant quality scale: Gold.**
+
+This integration follows every rule of the Bronze, Silver and Gold tiers of the
+[Home Assistant integration quality scale](https://developers.home-assistant.io/docs/core/integration-quality-scale/),
+or is exempt from it with a reason. Home Assistant only grades integrations that ship with
+Home Assistant itself, so this is a self-assessment, not an official rating. The status
+per rule is recorded in
+[`quality_scale.yaml`](custom_components/teltonika_ntp/quality_scale.yaml). Highlights:
+
+- Discovery through DHCP, including a new address for a known device.
+- Reauthentication, reconfiguration and repair issues.
+- Translated entity names, icons and error messages (English and Dutch).
+- Entities become unavailable when the device is gone, logged once each way.
+- Diagnostics with personal data removed.
+- Tests for every flow and platform, with over 95% code coverage.
 
 ## Development
 

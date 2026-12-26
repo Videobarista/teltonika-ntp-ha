@@ -125,5 +125,22 @@
       "title": "{name} uses unencrypted HTTP",
       "description": "The connection to {name} is set up with an http:// address, so the WebUI password travels unencrypted over the network.\n\nEnable HTTPS on the device, then open the integration, choose **Reconfigure** and enter the address without http://."
     }
+  },
+  "exceptions": {
+    "certificate_unreadable": {
+      "message": "Cannot read the TLS certificate of {name}: {error}"
+    },
+    "certificate_mismatch": {
+      "message": "{name} presented another TLS certificate than the pinned one. See Settings → Repairs."
+    },
+    "auth_failed": {
+      "message": "{name} rejected the credentials: {error}"
+    },
+    "status_unavailable": {
+      "message": "Cannot read the device status of {name}: {error}"
+    },
+    "device_unreachable": {
+      "message": "{name} does not answer NTP and its API is unreachable: {error}"
+    }
   }
 }
