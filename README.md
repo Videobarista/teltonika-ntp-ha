@@ -6,7 +6,7 @@
 [![Ruff + Bandit](https://github.com/Videobarista/teltonika-ntp-ha/actions/workflows/ruff.yml/badge.svg?branch=main)](https://github.com/Videobarista/teltonika-ntp-ha/actions/workflows/ruff.yml)
 [![Tests](https://github.com/Videobarista/teltonika-ntp-ha/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Videobarista/teltonika-ntp-ha/actions/workflows/tests.yml)
 [![HACS custom](https://img.shields.io/badge/HACS-custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
-[![Aligned with the Home Assistant quality scale: Gold](https://img.shields.io/badge/aligned%20with%20the%20Home%20Assistant%20quality%20scale-Gold-ffd700.svg)](#quality-scale)
+[![quality scale: Gold (aligned)](https://img.shields.io/badge/aligned%20with%20the%20Home%20Assistant%20quality%20scale-Gold-ffd700.svg)](#quality-scale)
 [![Local only](https://github.com/Videobarista/teltonika-ntp-ha/actions/workflows/local-only.yml/badge.svg?branch=main)](https://github.com/Videobarista/teltonika-ntp-ha/actions/workflows/local-only.yml)
 [![IoT class](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FVideobarista%2Fteltonika-ntp-ha%2Fmain%2Fcustom_components%2Fteltonika_ntp%2Fmanifest.json&query=%24.iot_class&label=IoT%20class&color=41BDF5)](#local-only)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
