@@ -1,6 +1,6 @@
 # Teltonika NTP Server for Home Assistant
 
-<!-- ha-marketplace:exclude-start -->
+⭐ **Using or liking this integration? Give it a star on [GitHub](https://github.com/Videobarista/teltonika-ntp-ha)**, it helps others find it.
 
 [![Hassfest](https://github.com/Videobarista/teltonika-ntp-ha/actions/workflows/hassfest.yml/badge.svg?branch=main)](https://github.com/Videobarista/teltonika-ntp-ha/actions/workflows/hassfest.yml)
 [![HACS validation](https://github.com/Videobarista/teltonika-ntp-ha/actions/workflows/hacs.yml/badge.svg?branch=main)](https://github.com/Videobarista/teltonika-ntp-ha/actions/workflows/hacs.yml)
@@ -14,6 +14,8 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Code style: Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![Release](https://img.shields.io/github/v/release/Videobarista/teltonika-ntp-ha?display_name=tag)](https://github.com/Videobarista/teltonika-ntp-ha/releases)
+
+<!-- ha-marketplace:exclude-start -->
 
 [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Videobarista&repository=teltonika-ntp-ha&category=integration)
 

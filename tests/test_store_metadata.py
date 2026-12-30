@@ -82,6 +82,39 @@ def test_readme_marketplace_markers_are_balanced() -> None:
     assert markers == ["start", "end"] * (len(markers) // 2)
 
 
+def test_badges_stay_visible_in_the_marketplace() -> None:
+    """Only the GitHub installation steps are hidden from the Marketplace.
+
+    Status, quality, licence and release badges must stay outside every exclude
+    block; the only image allowed inside one is the my.home-assistant.io button.
+    """
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    excluded = re.findall(
+        r"<!--\s*ha-marketplace:exclude-start\s*-->(.*?)<!--\s*ha-marketplace:exclude-end\s*-->",
+        readme,
+        flags=re.DOTALL,
+    )
+    images = [url for block in excluded for url in re.findall(r"!\[[^\]]*\]\(([^)\s]+)", block)]
+    assert all(url.startswith("https://my.home-assistant.io/badges/") for url in images)
+
+    visible = re.sub(
+        r"<!--\s*ha-marketplace:exclude-start\s*-->.*?<!--\s*ha-marketplace:exclude-end\s*-->",
+        "",
+        readme,
+        flags=re.DOTALL,
+    )
+    assert "actions/workflows/tests.yml/badge.svg" in visible
+    assert "img.shields.io/github/v/release/" in visible
+
+
+def test_readme_asks_for_a_star() -> None:
+    """The star request sits right under the title, outside any exclude block."""
+    lines = (ROOT / "README.md").read_text(encoding="utf-8").splitlines()
+    assert lines[0].startswith("# ")
+    assert lines[2].startswith("⭐ **Using or liking this integration? Give it a star on [GitHub]")
+    assert "(https://github.com/Videobarista/teltonika-ntp-ha)" in lines[2]
+
+
 def test_brand_folder_holds_only_images() -> None:
     """The brand folder only holds the image files Home Assistant uses."""
     allowed = {
