@@ -1,4 +1,4 @@
-name: Hassfest
+name: Validate with hassfest
 
 on:
   push:
@@ -13,16 +13,24 @@ permissions:
 
 jobs:
   validate:
-    name: Hassfest validation
+    name: hassfest
     runs-on: ubuntu-24.04
     steps:
-      - name: Check out the repository
+      - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      # This action runs Home Assistant's hassfest container image, which must match the
-      # current Home Assistant release, so it follows master. The job only has a
-      # read-only token and no checked-out credentials.
-      - name: Run hassfest
-        uses: home-assistant/actions/hassfest@master
+      # The same hassfest image that home-assistant/actions/hassfest and the HACS default
+      # store check run (always the latest one). That action only prints warnings; this step
+      # fails on them too, so this badge shows what the store check shows.
+      - name: Run hassfest validation (warnings fail too)
+        run: |
+          set -o pipefail
+          docker run --rm --env NO_COLOR=1 \
+            --volume "${GITHUB_WORKSPACE}:/github/workspace" \
+            ghcr.io/home-assistant/hassfest 2>&1 | tee "${RUNNER_TEMP}/hassfest.log"
+          if grep -Eq '^(\* \[WARNING\]|Warning:)' "${RUNNER_TEMP}/hassfest.log"; then
+            echo "::error title=hassfest::hassfest reported warnings, see the log above"
+            exit 1
+          fi

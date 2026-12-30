@@ -1,4 +1,4 @@
-name: HACS
+name: HACS validation
 
 on:
   push:
@@ -13,18 +13,32 @@ permissions:
 
 jobs:
   validate:
-    name: HACS validation
+    name: HACS
     runs-on: ubuntu-24.04
     steps:
-      - name: Check out the repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      # This action runs HACS' own container image (ghcr.io/hacs/action:main), so pinning
-      # the action to a commit would not pin the code that runs. The job only has a
-      # read-only token and no checked-out credentials.
-      - name: Run HACS validation
-        uses: hacs/action@main
-        with:
-          category: integration
+      # The same image that hacs/action and the HACS default store check run (always the
+      # latest one), started the way that action starts it. The action only logs warnings,
+      # such as missing brand images or categories; this step fails on them too, so this
+      # badge shows what the store check shows. The HACS action reads the repository through
+      # the GitHub API, so no checkout is needed.
+      - name: Run HACS validation (warnings fail too)
+        env:
+          INPUT_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          docker run --rm \
+            --env INPUT_CATEGORY=integration \
+            --env INPUT_GITHUB_TOKEN \
+            --env GITHUB_REPOSITORY \
+            --env GITHUB_ACTOR \
+            --env GITHUB_EVENT_PATH=/github/workflow/event.json \
+            --volume "${GITHUB_EVENT_PATH}:/github/workflow/event.json:ro" \
+            ghcr.io/hacs/action:main 2>&1 | tee "${RUNNER_TEMP}/hacs.log"
+          # A retry after a GitHub rate limit or a timeout is about the network, not about
+          # this repository, so those warnings do not count.
+          warnings=$(grep -E '^::WARNING::' "${RUNNER_TEMP}/hacs.log" \
+            | grep -Ev 'ratelimit|A timeout of' || true)
+          if [ -n "${warnings}" ]; then
+            echo "::error title=HACS::The HACS action reported warnings, see the log above"
+            exit 1
+          fi
