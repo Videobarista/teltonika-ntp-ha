@@ -1,5 +1,7 @@
 # Teltonika NTP Server for Home Assistant
 
+<!-- ha-marketplace:exclude-start -->
+
 [![Hassfest](https://github.com/Videobarista/teltonika-ntp-ha/actions/workflows/hassfest.yml/badge.svg?branch=main)](https://github.com/Videobarista/teltonika-ntp-ha/actions/workflows/hassfest.yml)
 [![HACS validation](https://github.com/Videobarista/teltonika-ntp-ha/actions/workflows/hacs.yml/badge.svg?branch=main)](https://github.com/Videobarista/teltonika-ntp-ha/actions/workflows/hacs.yml)
 [![CodeQL](https://github.com/Videobarista/teltonika-ntp-ha/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Videobarista/teltonika-ntp-ha/actions/workflows/codeql.yml)
@@ -14,6 +16,8 @@
 [![Release](https://img.shields.io/github/v/release/Videobarista/teltonika-ntp-ha?display_name=tag)](https://github.com/Videobarista/teltonika-ntp-ha/releases)
 
 [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Videobarista&repository=teltonika-ntp-ha&category=integration)
+
+<!-- ha-marketplace:exclude-end -->
 
 Monitor a Teltonika GNSS-disciplined NTP server, such as the **NTP001**, from Home
 Assistant: is it serving time, is it synchronized, and how far does its clock sit from
@@ -199,6 +203,8 @@ Adjust the entity IDs if your device has another name.
   another VLAN, add the device by hand.
 - The integration is read-only: it cannot change NTP, GPS or network settings.
 
+<!-- ha-marketplace:exclude-start -->
+
 ## Installation
 
 ### HACS (custom repository)
@@ -213,6 +219,8 @@ Or use the "Open in HACS" button above.
 
 Copy `custom_components/teltonika_ntp` to the `custom_components` folder of your Home
 Assistant configuration and restart.
+
+<!-- ha-marketplace:exclude-end -->
 
 ## Configuration
 

@@ -4,8 +4,9 @@ Runs with the Python standard library only (no installs), on Python 3.10+.
 It reads the integration's manifest and source code and fails when it finds
 anything that could send data elsewhere:
 
-1. Manifest: the IoT class is local, no cloud, webhook or MQTT dependencies, and
-   no Python requirements other than the ones explicitly allowed below.
+1. Manifest: the IoT class is local, the connectivity does not list cloud, no
+   cloud, webhook or MQTT dependencies, and no Python requirements other than the
+   ones explicitly allowed below.
 2. No listeners: nothing opens a server, webhook, HTTP view or unconnected UDP
    socket.
 3. Connections only where allowed: each file below may use only the connection
@@ -177,6 +178,9 @@ def check_manifest(integration: Path) -> list[str]:
     iot_class = str(manifest.get("iot_class", ""))
     if not iot_class.startswith("local_"):
         problems.append(f"manifest.json: iot_class is {iot_class!r}, not local_*")
+    # The Marketplace filters on this list; a local integration must not claim cloud.
+    if "cloud" in manifest.get("connectivity", []):
+        problems.append("manifest.json: connectivity lists 'cloud'")
     dependencies = set(manifest.get("dependencies", [])) | set(
         manifest.get("after_dependencies", [])
     )
@@ -283,7 +287,10 @@ def main(argv: list[str]) -> int:
         for problem in problems:
             print(f"  FAIL {problem}")
         return 1
-    print("  OK   manifest: local IoT class, no cloud, webhook or MQTT, no extra requirements")
+    print(
+        "  OK   manifest: local IoT class and connectivity, no cloud, webhook or MQTT,"
+        " no extra requirements"
+    )
     print("  OK   no listeners, webhooks, HTTP views or unconnected UDP sockets")
     for name, calls in sorted(CONNECTION_FILES.items()):
         print(f"  OK   {name}: only {', '.join(sorted(calls))}")

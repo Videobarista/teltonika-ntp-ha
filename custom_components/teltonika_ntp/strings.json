@@ -22,45 +22,45 @@
         "title": "Teltonika NTP server discovered",
         "description": "{name} was found at {host}. Enter its WebUI credentials to add it.",
         "data": {
-          "username": "Username",
-          "password": "Password"
+          "username": "[%key:component::teltonika_ntp::config::step::user::data::username%]",
+          "password": "[%key:component::teltonika_ntp::config::step::user::data::password%]"
         },
         "data_description": {
-          "username": "A WebUI user. A dedicated read-only user for Home Assistant is recommended.",
-          "password": "Password of that user."
+          "username": "[%key:component::teltonika_ntp::config::step::user::data_description::username%]",
+          "password": "[%key:component::teltonika_ntp::config::step::user::data_description::password%]"
         }
       },
       "reauth_confirm": {
         "title": "Log in to {name} again",
         "description": "The device at {host} rejected the stored credentials.",
         "data": {
-          "username": "Username",
-          "password": "Password"
+          "username": "[%key:component::teltonika_ntp::config::step::user::data::username%]",
+          "password": "[%key:component::teltonika_ntp::config::step::user::data::password%]"
         },
         "data_description": {
-          "username": "A WebUI user. A dedicated read-only user for Home Assistant is recommended.",
-          "password": "Password of that user."
+          "username": "[%key:component::teltonika_ntp::config::step::user::data_description::username%]",
+          "password": "[%key:component::teltonika_ntp::config::step::user::data_description::password%]"
         }
       },
       "reconfigure": {
         "title": "Reconfigure Teltonika NTP server",
         "data": {
-          "host": "Host",
-          "username": "Username",
-          "password": "Password",
-          "verify_ssl": "Verify SSL certificate"
+          "host": "[%key:component::teltonika_ntp::config::step::user::data::host%]",
+          "username": "[%key:component::teltonika_ntp::config::step::user::data::username%]",
+          "password": "[%key:component::teltonika_ntp::config::step::user::data::password%]",
+          "verify_ssl": "[%key:component::teltonika_ntp::config::step::user::data::verify_ssl%]"
         },
         "data_description": {
-          "host": "IP address or host name. HTTPS is used; type http:// in front only if the device has no HTTPS (the password is then sent unencrypted).",
-          "username": "A WebUI user. A dedicated read-only user for Home Assistant is recommended.",
-          "password": "Password of that user.",
-          "verify_ssl": "Leave off for the device's default self-signed certificate: it is then pinned on the first connection, and a different certificate is refused afterwards."
+          "host": "[%key:component::teltonika_ntp::config::step::user::data_description::host%]",
+          "username": "[%key:component::teltonika_ntp::config::step::user::data_description::username%]",
+          "password": "[%key:component::teltonika_ntp::config::step::user::data_description::password%]",
+          "verify_ssl": "[%key:component::teltonika_ntp::config::step::user::data_description::verify_ssl%]"
         },
         "description": "Change the address or credentials. This also accepts the certificate the device presents now, for example after a firmware reset replaced it."
       }
     },
     "error": {
-      "cannot_connect": "Cannot connect to the device.",
+      "cannot_connect": "[%key:component::teltonika_ntp::config::abort::cannot_connect%]",
       "invalid_auth": "Invalid username or password.",
       "unknown": "Unexpected error, see the logs.",
       "invalid_host": "Enter a host name or IP address, optionally with a port, without a path."

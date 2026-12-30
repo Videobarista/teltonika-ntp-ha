@@ -1,8 +1,10 @@
 {
   "domain": "teltonika_ntp",
   "name": "Teltonika NTP Server",
+  "categories": ["computers_network.routers_network"],
   "codeowners": ["@Videobarista"],
   "config_flow": true,
+  "connectivity": ["network"],
   "dhcp": [
     {
       "macaddress": "209727*"
@@ -16,5 +18,5 @@
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/Videobarista/teltonika-ntp-ha/issues",
   "requirements": [],
-  "version": "1.4.0"
+  "version": "1.4.1"
 }

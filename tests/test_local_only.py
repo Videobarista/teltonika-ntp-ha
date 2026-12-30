@@ -211,7 +211,10 @@ def test_static_check_catches_leaks(tmp_path: Path) -> None:
     shutil.copytree(ROOT / "custom_components" / "teltonika_ntp", leaky)
     manifest = json.loads((leaky / "manifest.json").read_text())
     manifest.update(
-        iot_class="cloud_polling", requirements=["phonehome==1.0"], dependencies=["mqtt"]
+        iot_class="cloud_polling",
+        connectivity=["network", "cloud"],
+        requirements=["phonehome==1.0"],
+        dependencies=["mqtt"],
     )
     (leaky / "manifest.json").write_text(json.dumps(manifest))
     (leaky / "telemetry.py").write_text(
@@ -241,6 +244,7 @@ def test_static_check_catches_leaks(tmp_path: Path) -> None:
     text = "\n".join(problems)
     for expected in (
         "iot_class",
+        "connectivity lists 'cloud'",
         "depends on 'mqtt'",
         "phonehome",
         "imports requests",
