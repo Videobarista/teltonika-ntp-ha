@@ -1,0 +1,41 @@
+name: HACS
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: HACS validation
+    runs-on: ubuntu-24.04
+    steps:
+      # Runs HACS' own container image (ghcr.io/hacs/action:main), the same one that
+      # hacs/action@main runs, with the same inputs. It is called directly so the
+      # output can be read: HACS passes a repository that only has warnings, but the
+      # HACS default store review wants none, so this job fails on warnings too.
+      # The image checks the repository through the GitHub API, so no checkout is
+      # needed. The job only has a read-only token.
+      - name: Run HACS validation (warnings fail the job)
+        env:
+          INPUT_CATEGORY: integration
+          INPUT_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          log="$RUNNER_TEMP/hacs.log"
+          docker run --rm \
+            -e INPUT_CATEGORY -e INPUT_GITHUB_TOKEN \
+            -e GITHUB_REPOSITORY -e GITHUB_ACTOR \
+            -e GITHUB_EVENT_PATH=/github/workflow/event.json \
+            -v "$GITHUB_EVENT_PATH:/github/workflow/event.json:ro" \
+            ghcr.io/hacs/action:main 2>&1 | tee "$log"
+          if grep -q '^::WARNING::' "$log"; then
+            echo "::error title=HACS::HACS validation reported warnings, see the log above."
+            exit 1
+          fi

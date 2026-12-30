@@ -1,0 +1,40 @@
+name: Hassfest
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Hassfest validation
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Runs Home Assistant's hassfest container image, the same one that
+      # home-assistant/actions/hassfest runs. That image must match the current Home
+      # Assistant release, so it follows the latest tag. It is called directly so the
+      # output can be read: hassfest passes custom integrations that only have
+      # warnings, but the HACS default store review wants none, so this job fails on
+      # warnings too. The job only has a read-only token and no checked-out
+      # credentials.
+      - name: Run hassfest (warnings fail the job)
+        run: |
+          set -o pipefail
+          log="$RUNNER_TEMP/hassfest.log"
+          docker run --rm -v "$GITHUB_WORKSPACE:/github/workspace" \
+            ghcr.io/home-assistant/hassfest 2>&1 | tee "$log"
+          if grep -q '^\* \[WARNING\]' "$log"; then
+            echo "::error title=hassfest::hassfest reported warnings, see the log above."
+            exit 1
+          fi
